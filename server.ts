@@ -297,8 +297,9 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
   app.use('/.well-known', express.static('.well-known'))
 
   /* /encryptionkeys directory browsing */
-  app.use('/encryptionkeys', serveIndexMiddleware, serveIndex('encryptionkeys', { icons: true, view: 'details' }))
-  app.use('/encryptionkeys/:file', serveKeyFiles())
+  // SESUDAH (aman) — FIX R-12: wajib login sebelum mengakses folder ini
+app.use('/encryptionkeys', security.isAuthorized(), express.static('encryptionkeys'))
+app.use('/support/logs', security.isAuthorized(), serveIndexMiddleware, serveStatic('logs'))
 
   /* /logs directory browsing */ // vuln-code-snippet neutral-line accessLogDisclosureChallenge
   app.use('/support/logs', serveIndexMiddleware, serveIndex('logs', { icons: true, view: 'details' })) // vuln-code-snippet vuln-line accessLogDisclosureChallenge
