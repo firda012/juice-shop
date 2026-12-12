@@ -297,8 +297,9 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
   app.use('/.well-known', express.static('.well-known'))
 
   /* /encryptionkeys directory browsing */
-  app.use('/encryptionkeys', serveIndexMiddleware, serveIndex('encryptionkeys', { icons: true, view: 'details' }))
-  app.use('/encryptionkeys/:file', serveKeyFiles())
+  // SESUDAH (aman) — FIX R-12: wajib login sebelum mengakses folder ini
+app.use('/encryptionkeys', security.isAuthorized(), express.static('encryptionkeys'))
+app.use('/support/logs', security.isAuthorized(), serveIndexMiddleware, serveStatic('logs'))
 
   /* /logs directory browsing */ // vuln-code-snippet neutral-line accessLogDisclosureChallenge
   app.use('/support/logs', serveIndexMiddleware, serveIndex('logs', { icons: true, view: 'details' })) // vuln-code-snippet vuln-line accessLogDisclosureChallenge
@@ -717,7 +718,11 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
 
   /* Error Handling */
   app.use(verify.errorHandlingChallenge())
-  app.use(errorhandler())
+  // SESUDAH (aman) — FIX R-03: detail error hanya masuk log server, klien dapat pesan generik
+app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
+  console.error(err)
+  res.status(500).json({ error: 'Terjadi kesalahan pada server' })
+})
 }
 
 // Function called first to ensure that all the i18n files are reloaded successfully before other linked operations.
