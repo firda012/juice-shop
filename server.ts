@@ -717,7 +717,11 @@ function configureApp (app: ReturnType<typeof express>, seq: typeof sequelize) {
 
   /* Error Handling */
   app.use(verify.errorHandlingChallenge())
-  app.use(errorhandler())
+  // SESUDAH (aman) — FIX R-03: detail error hanya masuk log server, klien dapat pesan generik
+app.use((err: Error, req: Request, res: Response, next: NextFunction) => {
+  console.error(err)
+  res.status(500).json({ error: 'Terjadi kesalahan pada server' })
+})
 }
 
 // Function called first to ensure that all the i18n files are reloaded successfully before other linked operations.
